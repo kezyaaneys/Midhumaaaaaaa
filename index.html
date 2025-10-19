@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints About Your Girl</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; margin: 20px; background: linear-gradient(to bottom, #ffe6f2, #ffb3d9); color: #333; }
+        h1 { text-align: center; color: #e91e63; font-size: 2em; }
+        h1::before { content: "❤️ "; }
+        h1::after { content: " ❤️"; }
+        #complaints { margin-top: 20px; }
+        .complaint { background: #fce4ec; border: 2px solid #f8bbd9; padding: 15px; margin: 10px 0; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: relative; }
+        .complaint::before { content: "💖"; position: absolute; top: 10px; right: 10px; font-size: 1.5em; }
+        form { margin-top: 20px; background: #fce4ec; padding: 20px; border-radius: 10px; border: 2px solid #f8bbd9; }
+        input, textarea, select { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #f8bbd9; border-radius: 5px; }
+        button { background: #e91e63; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        button:hover { background: #c2185b; }
+        .anger-level { display: flex; align-items: center; }
+        .anger-level input { width: 80%; margin-right: 10px; }
+        .anger-level span { font-weight: bold; color: #e91e63; }
+        .personal-space { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Complaints Board for your girl</h1>
+    <p>Post your grievances here. Let's turn complaints into cuddles! 💕</p>
+    
+    <form id="complaintForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+        <textarea id="complaint" placeholder="Enter your complaint..." rows="4" required></textarea>
+        <div class="anger-level">
+            <input type="range" id="anger" min="1" max="10" value="5">
+            <span id="angerValue">5</span> (Anger Level: 1 = Mild, 10 = Furious)
+        </div>
+        <textarea id="fixSuggestion" placeholder="What should [Your Name] do to fix this?" rows="2"></textarea>
+        <div class="personal-space">
+            <input type="checkbox" id="personalSpace"> Do you need any personal space after this?
+        </div>
+        <button type="submit">Submit Complaint 💔</button>
+    </form>
+    
+    <div id="complaints"></div>
+    
+    <script>
+        const form = document.getElementById('complaintForm');
+        const complaintsDiv = document.getElementById('complaints');
+        const angerInput = document.getElementById('anger');
+        const angerValue = document.getElementById('angerValue');
+        let complaints = JSON.parse(localStorage.getItem('complaints')) || [];
+        
+        // Update anger level display
+        angerInput.addEventListener('input', () => {
+            angerValue.textContent = angerInput.value;
+        });
+        
+        function displayComplaints() {
+            complaintsDiv.innerHTML = '';
+            complaints.forEach((c, index) => {
+                const div = document.createElement('div');
+                div.className = 'complaint';
+                div.innerHTML = `
+                    <strong>${c.name}:</strong> ${c.text}<br>
+                    <em>Anger Level: ${c.anger}/10</em><br>
+                    <em>What [Your Name] should do: ${c.fixSuggestion || 'N/A'}</em><br>
+                    <em>Needs Personal Space: ${c.personalSpace ? 'Yes' : 'No'}</em>
+                `;
+                complaintsDiv.appendChild(div);
+            });
+        }
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const text = document.getElementById('complaint').value;
+            const anger = angerInput.value;
+            const fixSuggestion = document.getElementById('fixSuggestion').value;
+            const personalSpace = document.getElementById('personalSpace').checked;
+            complaints.push({ name, text, anger, fixSuggestion, personalSpace });
+            localStorage.setItem('complaints', JSON.stringify(complaints));
+            displayComplaints();
+            form.reset();
+            angerValue.textContent = '5'; // Reset display
+        });
+        
+        displayComplaints();
+    </script>
+</body>
+</html>
